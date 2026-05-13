@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<!-- saved from url=(0062)blob:https://www.kimi.com/4b49529b-7b6d-4d3b-bab6-fb8824d94da9 -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BodyLogic — 读懂你的身体</title>
+    <script src="https://cdn.tailwindcss.com/"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            dark: '#000000',
+                            gray: '#1d1d1f',
+                            light: '#f5f5f7',
+                            blue: '#0071e3',
+                            'blue-hover': '#0077ed',
+                            amber: '#f59e0b',
+                            'amber-hover': '#fbbf24',
+                            text: '#f5f5f7',
+                            'text-dim': '#86868b',
+                            'text-dark': '#1d1d1f',
+                            card: '#1c1c1e',
+                            'card-hover': '#2c2c2e',
+                            border: '#424245',
+                        }
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'fade-in': 'fadeIn 0.6s ease forwards',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(40px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #f5f5f7;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #f5f5f7 0%, #86868b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 碳水渐降法 — 冷色调蓝紫 */
+        .gradient-hero-drop {
+            background: radial-gradient(ellipse at 50% 0%, #1a1a2e 0%, #000000 70%);
+        }
+
+        /* 碳循环 — 暖色调琥珀 */
+        .gradient-hero-cycle {
+            background: radial-gradient(ellipse at 50% 0%, #2a1a0a 0%, #000000 70%);
+        }
+
+        .glass-card {
+            background: rgba(28, 28, 30, 0.6);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(66, 66, 69, 0.5);
+        }
+
+        .input-apple {
+            background: rgba(28, 28, 30, 0.8);
+            border: 1px solid #424245;
+            color: #f5f5f7;
+            transition: all 0.3s ease;
+        }
+
+        .input-apple:focus {
+            outline: none;
+            border-color: #0071e3;
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+        }
+
+        .input-apple-cycle:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+        }
+
+        /* 碳水渐降按钮 */
+        .btn-primary-drop {
+            background: #0071e3;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-primary-drop:hover {
+            background: #0077ed;
+            transform: scale(1.02);
+        }
+        .btn-primary-drop:active {
+            transform: scale(0.98);
+        }
+
+        /* 碳循环按钮 */
+        .btn-primary-cycle {
+            background: #f59e0b;
+            color: #000;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary-cycle:hover {
+            background: #fbbf24;
+            transform: scale(1.02);
+        }
+        .btn-primary-cycle:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #424245;
+            color: #f5f5f7;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(28, 28, 30, 0.8);
+            border-color: #86868b;
+        }
+
+        .step-container {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateX(40px);
+            overflow-y: auto;
+            padding-top: 60px;
+            padding-bottom: 40px;
+        }
+
+        .step-container.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateX(0);
+        }
+
+        .nutrient-bar {
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mode-switch {
+            background: rgba(28, 28, 30, 0.8);
+            border: 1px solid #424245;
+            border-radius: 999px;
+            padding: 4px;
+            display: inline-flex;
+            gap: 2px;
+        }
+
+        .mode-switch button {
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            background: transparent;
+            color: #86868b;
+            cursor: pointer;
+        }
+
+        .mode-switch button.active-drop {
+            background: #0071e3;
+            color: white;
+        }
+
+        .mode-switch button.active-cycle {
+            background: #f59e0b;
+            color: #000;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #424245;
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active-drop {
+            background: #0071e3;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .step-dot.completed-drop {
+            background: #0071e3;
+        }
+
+        .step-dot.active-cycle {
+            background: #f59e0b;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .step-dot.completed-cycle {
+            background: #f59e0b;
+        }
+
+        .carb-day-high { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+        .carb-day-mid { border-color: #0071e3; background: rgba(0, 113, 227, 0.1); }
+        .carb-day-low { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+
+        .day-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .day-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .number-display {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+
+        .scroll-area {
+            overflow-y: auto;
+            max-height: calc(100vh - 140px);
+            padding-right: 8px;
+        }
+
+        .scroll-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scroll-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: #424245;
+            border-radius: 3px;
+        }
+
+        .chart-line-drop {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 2s ease forwards;
+        }
+
+        .chart-line-cycle {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 2s ease forwards;
+        }
+
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .nav-top {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(66, 66, 69, 0.3);
+        }
+
+        /* 主题色工具类 */
+        .text-theme-drop { color: #0071e3; }
+        .text-theme-cycle { color: #f59e0b; }
+        .bg-theme-drop { background-color: #0071e3; }
+        .bg-theme-cycle { background-color: #f59e0b; }
+        .border-theme-drop { border-color: #0071e3; }
+        .border-theme-cycle { border-color: #f59e0b; }
+
+        .accent-drop { accent-color: #0071e3; }
+        .accent-cycle { accent-color: #f59e0b; }
+    </style>
+<!--<base target="_blank">--><base href="." target="_blank">
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, -apple-system, BlinkMacSystemFont, SF Pro Display, Segoe UI, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-0{left:0px}.right-0{right:0px}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-16{margin-top:4rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.grid{display:grid}.h-14{height:3.5rem}.h-2{height:0.5rem}.h-24{height:6rem}.h-48{height:12rem}.h-5{height:1.25rem}.h-full{height:100%}.max-h-32{max-height:8rem}.min-h-\[100px\]{min-height:100px}.w-16{width:4rem}.w-2{width:0.5rem}.w-24{width:6rem}.w-5{width:1.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.-rotate-90{--tw-rotate:-90deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-8{gap:2rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-500\/20{border-color:rgb(245 158 11 / 0.2)}.border-apple-blue{--tw-border-opacity:1;border-color:rgb(0 113 227 / var(--tw-border-opacity, 1))}.border-apple-border{--tw-border-opacity:1;border-color:rgb(66 66 69 / var(--tw-border-opacity, 1))}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.border-blue-500\/20{border-color:rgb(59 130 246 / 0.2)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-apple-blue\/20{background-color:rgb(0 113 227 / 0.2)}.bg-apple-card{--tw-bg-opacity:1;background-color:rgb(28 28 30 / var(--tw-bg-opacity, 1))}.bg-apple-gray{--tw-bg-opacity:1;background-color:rgb(29 29 31 / var(--tw-bg-opacity, 1))}.bg-apple-gray\/50{background-color:rgb(29 29 31 / 0.5)}.bg-blue-400{--tw-bg-opacity:1;background-color:rgb(96 165 250 / var(--tw-bg-opacity, 1))}.bg-blue-400\/10{background-color:rgb(96 165 250 / 0.1)}.bg-blue-500\/10{background-color:rgb(59 130 246 / 0.1)}.bg-blue-500\/20{background-color:rgb(59 130 246 / 0.2)}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128 / var(--tw-bg-opacity, 1))}.bg-green-400\/10{background-color:rgb(74 222 128 / 0.1)}.bg-transparent{background-color:transparent}.bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.bg-yellow-400\/10{background-color:rgb(250 204 21 / 0.1)}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-10{padding-left:2.5rem;padding-right:2.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-widest{letter-spacing:0.1em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-apple-blue{--tw-text-opacity:1;color:rgb(0 113 227 / var(--tw-text-opacity, 1))}.text-apple-text{--tw-text-opacity:1;color:rgb(245 245 247 / var(--tw-text-opacity, 1))}.text-apple-text-dim{--tw-text-opacity:1;color:rgb(134 134 139 / var(--tw-text-opacity, 1))}.text-apple-text-dim\/60{color:rgb(134 134 139 / 0.6)}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-orange-400{--tw-text-opacity:1;color:rgb(251 146 60 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-1000{transition-duration:1000ms}.hover\:text-apple-text:hover{--tw-text-opacity:1;color:rgb(245 245 247 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:flex-row{flex-direction:row}}@media (min-width: 768px){.md\:p-8{padding:2rem}.md\:text-6xl{font-size:3.75rem;line-height:1}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}}</style></head>
+<body>
+    <nav class="nav-top h-14 flex items-center justify-between px-6">
+        <div class="text-lg font-semibold tracking-tight">BodyLogic</div>
+        <div class="flex items-center gap-4">
+            <div class="mode-switch" id="nav-mode-switch">
+                <button id="mode-carb-drop" class="active-drop" onclick="switchMode(&#39;carb-drop&#39;)">碳水渐降</button>
+                <button id="mode-carb-cycle" onclick="switchMode(&#39;carb-cycle&#39;)">碳循环</button>
+            </div>
+            <button onclick="goToStep(0)" class="text-sm text-apple-text-dim hover:text-apple-text transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== STEP 0: HERO ==================== -->
+    <div id="step-0" class="step-container active gradient-hero-drop">
+        <div class="flex-1 flex items-center justify-center px-6">
+            <div class="max-w-2xl mx-auto text-center">
+                <p class="text-sm font-medium tracking-widest uppercase mb-6" id="hero-subtitle">BODYLOGIC</p>
+                <h1 class="text-5xl md:text-6xl font-bold tracking-tight mb-6 leading-tight">
+                    <span class="gradient-text">从今天开始，</span><br>
+                    <span class="text-apple-text">读懂自己的身体。</span>
+                </h1>
+                <p class="text-lg text-apple-text-dim mb-12 leading-relaxed" id="hero-desc">
+                    选择你的减脂模式，计算代谢，设定目标，开始记录。
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="nextStep()" class="btn-primary-drop px-10 py-4 rounded-full text-base font-medium" id="hero-btn">
+                        开始计算
+                    </button>
+                </div>
+                <div class="mt-16 flex justify-center gap-8">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-apple-text number-display" id="hero-days">0</div>
+                        <div class="text-xs text-apple-text-dim mt-1">坚持天数</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-apple-text number-display" id="hero-kg">0</div>
+                        <div class="text-xs text-apple-text-dim mt-1">已减公斤</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold number-display" id="hero-goal">0%</div>
+                        <div class="text-xs text-apple-text-dim mt-1">目标完成</div>
+                    </div>
+                </div>
+                <div class="mt-12 max-w-xl mx-auto">
+                    <div id="quote-container" class="glass-card rounded-2xl p-6 min-h-[100px] flex items-center justify-center">
+                        <div class="text-center">
+                            <p id="quote-text" class="text-base md:text-lg text-apple-text font-medium leading-relaxed mb-2"></p>
+                            <p id="quote-author" class="text-sm text-apple-text-dim"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB DROP STEP 1 ==================== -->
+    <div id="step-1-drop" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6">
+            <div class="step-indicator" id="indicator-drop-1">
+                <div class="step-dot active-drop"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+            <div class="text-center mb-8">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-drop">STEP 01 · 碳水渐降法</p>
+                <h2 class="text-3xl font-bold mb-2">计算你的代谢</h2>
+                <p class="text-apple-text-dim text-sm">基础代谢 + 训练消耗 = 每日总消耗</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 md:p-8 mb-6">
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm text-apple-text-dim mb-2">性别</label>
+                        <div class="flex gap-2">
+                            <button onclick="setGender(&#39;male&#39;)" id="gender-male" class="flex-1 py-3 rounded-xl border bg-apple-card text-sm font-medium">男</button>
+                            <button onclick="setGender(&#39;female&#39;)" id="gender-female" class="flex-1 py-3 rounded-xl border border-apple-border bg-transparent text-sm font-medium text-apple-text-dim">女</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-apple-text-dim mb-2">年龄</label>
+                        <input type="number" id="age" value="25" class="input-apple w-full px-4 py-3 rounded-xl text-center text-lg font-medium">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm text-apple-text-dim mb-2">身高 (cm)</label>
+                        <input type="number" id="height" value="175" class="input-apple w-full px-4 py-3 rounded-xl text-center text-lg font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-apple-text-dim mb-2">体重 (kg)</label>
+                        <input type="number" id="weight" value="90" class="input-apple w-full px-4 py-3 rounded-xl text-center text-lg font-medium">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm text-apple-text-dim mb-2">训练强度系数</label>
+                    <select id="training-level" class="input-apple w-full px-4 py-3 rounded-xl text-sm">
+                        <option value="5">新手/女生：每小时 × 5</option>
+                        <option value="8" selected="">普通爱好者：每小时 × 8</option>
+                        <option value="10">高阶训练者：每小时 × 10</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm text-apple-text-dim mb-2">训练时长 (分钟)</label>
+                    <input type="range" id="training-time" min="0" max="120" value="70" class="w-full accent-drop" oninput="document.getElementById(&#39;training-time-display&#39;).textContent = this.value + &#39; 分钟&#39;">
+                    <div class="text-center text-sm text-apple-text-dim mt-1" id="training-time-display">70 分钟</div>
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-apple-text-dim mb-2">营养素比例</label>
+                    <div class="flex gap-2">
+                        <button onclick="setRatio(&#39;532&#39;)" id="ratio-532" class="flex-1 py-3 rounded-xl border border-apple-blue bg-apple-blue/20 text-apple-blue text-sm font-medium">5:3:2</button>
+                        <button onclick="setRatio(&#39;442&#39;)" id="ratio-442" class="flex-1 py-3 rounded-xl border border-apple-border bg-transparent text-apple-text-dim text-sm font-medium">4:4:2</button>
+                    </div>
+                    <p class="text-xs text-apple-text-dim mt-2 text-center">碳水 : 蛋白质 : 脂肪</p>
+                </div>
+            </div>
+            <div class="flex justify-between">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">返回</button>
+                <button onclick="calculateAndNext()" class="btn-primary-drop px-8 py-3 rounded-full text-sm font-medium">下一步</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB DROP STEP 2 ==================== -->
+    <div id="step-2-drop" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6 scroll-area">
+            <div class="step-indicator" id="indicator-drop-2">
+                <div class="step-dot completed-drop"></div>
+                <div class="step-dot active-drop"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+            <div class="text-center mb-8">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-drop">STEP 02 · 碳水渐降法</p>
+                <h2 class="text-3xl font-bold mb-2">结果与目标</h2>
+                <p class="text-apple-text-dim text-sm">查看代谢数据，设定减脂周期</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <h3 class="text-lg font-semibold mb-4">代谢数据</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-apple-gray/50">
+                        <span class="text-sm text-apple-text-dim">基础代谢 (BMR)</span>
+                        <span class="text-xl font-bold number-display"><span id="bmr-result">--</span> <span class="text-sm text-apple-text-dim font-normal">kcal</span></span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-apple-gray/50">
+                        <span class="text-sm text-apple-text-dim">训练消耗</span>
+                        <span class="text-xl font-bold text-orange-400 number-display"><span id="training-result">--</span> <span class="text-sm text-apple-text-dim font-normal">kcal</span></span>
+                    </div>
+                    <div class="flex justify-between items-center p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                        <span class="text-sm text-blue-400">每日总消耗 (TDEE)</span>
+                        <span class="text-2xl font-bold text-blue-400 number-display"><span id="tdee-result">--</span> <span class="text-sm text-apple-text-dim font-normal">kcal</span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <h3 class="text-lg font-semibold mb-4">每日营养素目标</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-apple-text-dim">碳水化合物</span>
+                            <span class="font-medium"><span id="carb-grams">--</span>g</span>
+                        </div>
+                        <div class="h-2 bg-apple-gray rounded-full overflow-hidden">
+                            <div id="carb-bar" class="h-full bg-blue-400 rounded-full nutrient-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-apple-text-dim">蛋白质</span>
+                            <span class="font-medium"><span id="protein-grams">--</span>g</span>
+                        </div>
+                        <div class="h-2 bg-apple-gray rounded-full overflow-hidden">
+                            <div id="protein-bar" class="h-full bg-green-400 rounded-full nutrient-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-apple-text-dim">脂肪</span>
+                            <span class="font-medium"><span id="fat-grams">--</span>g</span>
+                        </div>
+                        <div class="h-2 bg-apple-gray rounded-full overflow-hidden">
+                            <div id="fat-bar" class="h-full bg-yellow-400 rounded-full nutrient-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">设定目标</h3>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm text-apple-text-dim mb-2">当前体重</label>
+                        <input type="number" id="current-weight-goal" class="input-apple w-full px-4 py-3 rounded-xl text-center" readonly="">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-apple-text-dim mb-2">目标体重 (kg)</label>
+                        <input type="number" id="target-weight" value="75" class="input-apple w-full px-4 py-3 rounded-xl text-center" oninput="calculateGoal()">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm text-apple-text-dim mb-2">每月减重比例</label>
+                    <div class="flex gap-2">
+                        <button onclick="setLossRate(3)" id="rate-3" class="flex-1 py-2 rounded-xl border border-blue-500 bg-blue-500/20 text-blue-400 text-sm font-medium">3%</button>
+                        <button onclick="setLossRate(4)" id="rate-4" class="flex-1 py-2 rounded-xl border border-apple-border bg-transparent text-apple-text-dim text-sm font-medium">4%</button>
+                        <button onclick="setLossRate(5)" id="rate-5" class="flex-1 py-2 rounded-xl border border-apple-border bg-transparent text-apple-text-dim text-sm font-medium">5%</button>
+                        <button onclick="setLossRate('custom')" id="rate-custom" class="flex-1 py-2 rounded-xl border border-apple-border bg-transparent text-apple-text-dim text-sm font-medium">自定义</button>
+                    </div>
+                    <div id="custom-rate-container" class="mt-3 hidden">
+                        <div class="flex items-center gap-3">
+                            <input type="number" id="custom-rate-input" min="5.1" max="10" step="0.1" value="6" 
+                                class="input-apple w-24 px-3 py-2 rounded-xl text-center text-sm font-medium" 
+                                oninput="setCustomLossRate(this.value)">
+                            <span class="text-sm text-apple-text-dim">%</span>
+                        </div>
+                        <p class="text-xs text-orange-400 mt-2 flex items-center gap-1">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            减重速度过快会有风险，请根据自己身体状况进行选择
+                        </p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="p-3 rounded-xl bg-apple-gray/50">
+                        <p class="text-xs text-apple-text-dim">预计</p>
+                        <p class="text-xl font-bold number-display"><span id="goal-months">--</span><span class="text-xs font-normal">个月</span></p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-apple-gray/50">
+                        <p class="text-xs text-apple-text-dim">需减</p>
+                        <p class="text-xl font-bold text-orange-400 number-display"><span id="weight-to-lose">--</span> <span class="text-xs font-normal">kg</span></p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-apple-gray/50">
+                        <p class="text-xs text-apple-text-dim">每周</p>
+                        <p class="text-xl font-bold text-blue-400 number-display"><span id="weekly-target">--</span> <span class="text-xs font-normal">kg</span></p>
+                    </div>
+                </div>
+                <p class="text-xs text-apple-text-dim/60 mt-3 text-center" id="goal-date">--</p>
+            </div>
+            <div class="flex justify-between mb-8">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">上一步</button>
+                <button onclick="nextStep()" class="btn-primary-drop px-8 py-3 rounded-full text-sm font-medium">开始记录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB DROP STEP 3 ==================== -->
+    <div id="step-3-drop" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6 scroll-area">
+            <div class="step-indicator" id="indicator-drop-3">
+                <div class="step-dot completed-drop"></div>
+                <div class="step-dot completed-drop"></div>
+                <div class="step-dot active-drop"></div>
+                <div class="step-dot"></div>
+            </div>
+            <div class="text-center mb-6">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-drop">STEP 03 · 碳水渐降法</p>
+                <h2 class="text-3xl font-bold mb-2">每日记录</h2>
+                <p class="text-apple-text-dim text-sm">记录体重与饮食</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <h3 class="text-lg font-semibold mb-4">今日体重</h3>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs text-apple-text-dim mb-2">日期</label>
+                        <input type="date" id="record-date" class="input-apple w-full px-3 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-apple-text-dim mb-2">空腹体重 (kg)</label>
+                        <input type="number" id="record-weight" step="0.1" class="input-apple w-full px-3 py-3 rounded-xl text-center text-xl font-bold" placeholder="--">
+                    </div>
+                </div>
+                <button onclick="saveWeight()" class="btn-primary-drop w-full py-3 rounded-xl text-sm font-medium mb-4">记录体重</button>
+                <div id="recent-weights" class="space-y-2 max-h-32 overflow-y-auto">
+                    <p class="text-xs text-apple-text-dim/60 text-center py-2">暂无记录</p>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">饮食记录</h3>
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="text-center p-2 rounded-xl bg-blue-400/10">
+                        <p class="text-xs text-blue-400">碳水</p>
+                        <p class="text-lg font-bold number-display"><span id="today-carb">0</span><span class="text-xs">g</span></p>
+                    </div>
+                    <div class="text-center p-2 rounded-xl bg-green-400/10">
+                        <p class="text-xs text-green-400">蛋白质</p>
+                        <p class="text-lg font-bold number-display"><span id="today-protein">0</span><span class="text-xs">g</span></p>
+                    </div>
+                    <div class="text-center p-2 rounded-xl bg-yellow-400/10">
+                        <p class="text-xs text-yellow-400">脂肪</p>
+                        <p class="text-lg font-bold number-display"><span id="today-fat">0</span><span class="text-xs">g</span></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-2 mb-3">
+                    <select id="meal-type" class="input-apple w-full px-2 py-2 rounded-lg text-sm">
+                        <option value="早餐">早餐</option>
+                        <option value="午餐">午餐</option>
+                        <option value="晚餐">晚餐</option>
+                        <option value="加餐">加餐</option>
+                    </select>
+                    <input type="number" id="meal-carb" class="input-apple w-full px-2 py-2 rounded-lg text-sm text-center" placeholder="碳水">
+                    <input type="number" id="meal-protein" class="input-apple w-full px-2 py-2 rounded-lg text-sm text-center" placeholder="蛋白质">
+                    <input type="number" id="meal-fat" class="input-apple w-full px-2 py-2 rounded-lg text-sm text-center" placeholder="脂肪">
+                </div>
+                <button onclick="saveMeal()" class="btn-primary-drop w-full py-3 rounded-xl text-sm font-medium mb-3">添加记录</button>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="text-apple-text-dim text-xs border-b border-apple-border"><th class="text-left py-1">餐次</th><th class="text-right py-1">碳</th><th class="text-right py-1">蛋</th><th class="text-right py-1">脂</th><th class="text-right py-1">热</th><th class="text-right py-1"></th></tr></thead>
+                        <tbody id="meal-list"><tr><td colspan="6" class="text-center text-xs text-apple-text-dim/60 py-3">今日暂无记录</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="text-center mb-4">
+                <button onclick="resetPlan()" class="text-xs text-apple-text-dim hover:text-red-400 transition-colors flex items-center gap-1 mx-auto">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    重新计划
+                </button>
+            </div>
+            <div class="flex justify-between mb-8">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">上一步</button>
+                <button onclick="nextStep()" class="btn-primary-drop px-8 py-3 rounded-full text-sm font-medium">查看仪表盘</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB DROP STEP 4 ==================== -->
+    <div id="step-4-drop" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6 scroll-area">
+            <div class="step-indicator" id="indicator-drop-4">
+                <div class="step-dot completed-drop"></div>
+                <div class="step-dot completed-drop"></div>
+                <div class="step-dot completed-drop"></div>
+                <div class="step-dot active-drop"></div>
+            </div>
+            <div class="text-center mb-6">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-drop">DASHBOARD · 碳水渐降法</p>
+                <h2 class="text-3xl font-bold mb-2">数据仪表盘</h2>
+                <p class="text-apple-text-dim text-sm">可视化你的减脂进程</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">体重趋势</h3>
+                    <div class="flex gap-2">
+                        <button onclick="setChartRange(7)" id="chart-7d" class="px-3 py-1 rounded-lg text-xs border border-blue-500 bg-blue-500/20 text-blue-400">7天</button>
+                        <button onclick="setChartRange(30)" id="chart-30d" class="px-3 py-1 rounded-lg text-xs border border-apple-border text-apple-text-dim">30天</button>
+                    </div>
+                </div>
+                <div class="relative h-48 w-full">
+                    <svg id="weight-chart" class="w-full h-full" viewBox="0 0 600 200" preserveAspectRatio="none">
+                        <line x1="0" y1="170" x2="600" y2="170" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <line x1="0" y1="130" x2="600" y2="130" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <line x1="0" y1="90" x2="600" y2="90" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <line x1="0" y1="50" x2="600" y2="50" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <path id="chart-area" fill="url(#gradientArea)" opacity="0.3"></path>
+                        <path id="chart-line" fill="none" stroke="#0071e3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="chart-line-drop"></path>
+                        <g id="chart-dots"></g>
+                        <defs>
+                            <lineargradient id="gradientArea" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#0071e3" stop-opacity="0.4"></stop>
+                                <stop offset="100%" stop-color="#0071e3" stop-opacity="0"></stop>
+                            </lineargradient>
+                        </defs>
+                    </svg>
+                    <div id="chart-labels" class="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-apple-text-dim px-2">
+                        <span>--</span><span>--</span>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="glass-card rounded-3xl p-4 text-center">
+                    <p class="text-xs text-apple-text-dim mb-1">本周平均</p>
+                    <p class="text-2xl font-bold number-display" id="week-avg">--</p>
+                    <span class="text-xs text-apple-text-dim">kg</span>
+                </div>
+                <div class="glass-card rounded-3xl p-4 text-center">
+                    <p class="text-xs text-apple-text-dim mb-1">较上周变化</p>
+                    <p class="text-2xl font-bold number-display" id="week-change">--</p>
+                    <span class="text-xs text-apple-text-dim">kg</span>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <h3 class="text-lg font-semibold mb-4 text-center">今日营养素进度</h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="text-center">
+                        <div class="relative w-24 h-24 mx-auto mb-2">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="48" cy="48" r="40" stroke="#1c1c1e" stroke-width="6" fill="none"></circle>
+                                <circle id="carb-ring" cx="48" cy="48" r="40" stroke="#60a5fa" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-1000"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-sm font-bold number-display" id="carb-percent">0%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-apple-text-dim">碳水</p>
+                        <p class="text-xs text-apple-text-dim/60"><span id="carb-current">0</span>/<span id="carb-target-display">--</span>g</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="relative w-24 h-24 mx-auto mb-2">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="48" cy="48" r="40" stroke="#1c1c1e" stroke-width="6" fill="none"></circle>
+                                <circle id="protein-ring" cx="48" cy="48" r="40" stroke="#4ade80" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-1000"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-sm font-bold number-display" id="protein-percent">0%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-apple-text-dim">蛋白质</p>
+                        <p class="text-xs text-apple-text-dim/60"><span id="protein-current">0</span>/<span id="protein-target-display">--</span>g</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="relative w-24 h-24 mx-auto mb-2">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="48" cy="48" r="40" stroke="#1c1c1e" stroke-width="6" fill="none"></circle>
+                                <circle id="fat-ring" cx="48" cy="48" r="40" stroke="#facc15" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-1000"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-sm font-bold number-display" id="fat-percent">0%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-apple-text-dim">脂肪</p>
+                        <p class="text-xs text-apple-text-dim/60"><span id="fat-current">0</span>/<span id="fat-target-display">--</span>g</p>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-4 mb-8">
+                <p class="text-sm text-blue-400 font-medium mb-1">调整建议</p>
+                <p class="text-xs text-apple-text-dim leading-relaxed" id="adjustment-advice">记录满7天后生成建议</p>
+            </div>
+            <div class="flex justify-between mb-8">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">上一步</button>
+                <button onclick="goToStep(0)" class="btn-primary-drop px-8 py-3 rounded-full text-sm font-medium">完成，返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB CYCLE STEP 1 ==================== -->
+    <div id="step-1-cycle" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6">
+            <div class="step-indicator" id="indicator-cycle-1">
+                <div class="step-dot active-cycle"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+            <div class="text-center mb-8">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-cycle">STEP 01 · 碳循环</p>
+                <h2 class="text-3xl font-bold mb-2">碳循环计划</h2>
+                <p class="text-apple-text-dim text-sm">按胚型计算，制定周计划</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 md:p-8 mb-6">
+                <div class="mb-4">
+                    <label class="block text-sm text-apple-text-dim mb-2">胚型</label>
+                    <div class="flex gap-2">
+                        <button onclick="setBodyType(&#39;endo&#39;)" id="type-endo" class="flex-1 py-3 rounded-xl border border-apple-border bg-transparent text-sm font-medium text-apple-text-dim">
+                            <div class="font-medium">内胚型</div>
+                            <div class="text-xs text-apple-text-dim/60 mt-1">易胖体质</div>
+                        </button>
+                        <button onclick="setBodyType(&#39;ecto&#39;)" id="type-ecto" class="flex-1 py-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-400 text-sm font-medium">
+                            <div class="font-medium">外胚型</div>
+                            <div class="text-xs text-apple-text-dim/60 mt-1">不易胖体质</div>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm text-apple-text-dim mb-2">体重 (kg)</label>
+                    <input type="number" id="cycle-weight" value="75" class="input-apple input-apple-cycle w-full px-4 py-3 rounded-xl text-center text-lg font-medium" oninput="calculateCycle()">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm text-apple-text-dim mb-2">蛋白质系数 (g/kg)</label>
+                    <div class="flex items-center gap-4">
+                        <input type="range" id="protein-factor" min="0.8" max="1.5" step="0.1" value="1.2" class="flex-1 accent-cycle" oninput="document.getElementById(&#39;protein-factor-display&#39;).textContent = this.value + &#39; g/kg&#39;; calculateCycle()">
+                        <span class="text-sm text-apple-text w-16 text-right" id="protein-factor-display">1.3 g/kg</span>
+                    </div>
+                    <p class="text-xs text-apple-text-dim/60 mt-2">新手/减脂初期 0.8-1.0，高训练水平 1.2-1.5</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+                    <p class="text-sm text-amber-400 font-medium mb-1">蛋白质分餐建议</p>
+                    <p class="text-xs text-apple-text-dim leading-relaxed">每次摄入 20-40g，间隔 2-3 小时，避免长时间断流。</p>
+                </div>
+            </div>
+            <div class="flex justify-between">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">返回</button>
+                <button onclick="calculateCycle(); nextStep();" class="btn-primary-cycle px-8 py-3 rounded-full text-sm font-medium">下一步</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB CYCLE STEP 2 ==================== -->
+    <div id="step-2-cycle" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6 scroll-area">
+            <div class="step-indicator" id="indicator-cycle-2">
+                <div class="step-dot completed-cycle"></div>
+                <div class="step-dot active-cycle"></div>
+                <div class="step-dot"></div>
+                <div class="step-dot"></div>
+            </div>
+            <div class="text-center mb-6">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-cycle">STEP 02 · 碳循环</p>
+                <h2 class="text-3xl font-bold mb-2">周计划与营养素</h2>
+                <p class="text-apple-text-dim text-sm">点击日期卡片可切换高/中/低碳日</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <h3 class="text-lg font-semibold mb-4">每日营养素目标</h3>
+                <div class="space-y-3">
+                    <div class="p-4 rounded-2xl border-2 carb-day-high">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="day-label font-semibold">高碳日 × 2天</span>
+                            <span class="text-xs text-apple-text-dim">周碳水 50% · 周脂肪 15%</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div><p class="text-xs text-apple-text-dim">碳水</p><p class="text-lg font-bold text-amber-400 number-display"><span id="high-carb">--</span>g</p></div>
+                            <div><p class="text-xs text-apple-text-dim">蛋白质</p><p class="text-lg font-bold text-apple-text number-display"><span id="high-protein">--</span>g</p></div>
+                            <div><p class="text-xs text-apple-text-dim">脂肪</p><p class="text-lg font-bold text-apple-text number-display"><span id="high-fat">--</span>g</p></div>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl border-2 carb-day-mid">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="day-label font-semibold">中碳日 × 3天</span>
+                            <span class="text-xs text-apple-text-dim">周碳水 35% · 周脂肪 35%</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div><p class="text-xs text-apple-text-dim">碳水</p><p class="text-lg font-bold text-blue-400 number-display"><span id="mid-carb">--</span>g</p></div>
+                            <div><p class="text-xs text-apple-text-dim">蛋白质</p><p class="text-lg font-bold text-apple-text number-display"><span id="mid-protein">--</span>g</p></div>
+                            <div><p class="text-xs text-apple-text-dim">脂肪</p><p class="text-lg font-bold text-apple-text number-display"><span id="mid-fat">--</span>g</p></div>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl border-2 carb-day-low">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="day-label font-semibold">低碳日 × 2天</span>
+                            <span class="text-xs text-apple-text-dim">周碳水 15% · 周脂肪 50%</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div><p class="text-xs text-apple-text-dim">碳水</p><p class="text-lg font-bold text-green-400 number-display"><span id="low-carb">--</span>g</p></div>
+                            <div><p class="text-xs text-apple-text-dim">蛋白质</p><p class="text-lg font-bold text-apple-text number-display"><span id="low-protein">--</span>g</p></div>
+                            <div><p class="text-xs text-apple-text-dim">脂肪</p><p class="text-lg font-bold text-apple-text number-display"><span id="low-fat">--</span>g</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">一周碳日分配</h3>
+                <div class="grid grid-cols-7 gap-2 mb-4" id="week-schedule"></div>
+                <div class="flex justify-center gap-4 text-xs">
+                    <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-amber-400"></div><span class="text-apple-text-dim">高碳</span></div>
+                    <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-blue-400"></div><span class="text-apple-text-dim">中碳</span></div>
+                    <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-green-400"></div><span class="text-apple-text-dim">低碳</span></div>
+                </div>
+                <p class="text-xs text-apple-text-dim/60 text-center mt-3">点击卡片切换类型。建议高碳日放在训练强度最大的两天。</p>
+            </div>
+            <div class="flex justify-between mb-8">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">上一步</button>
+                <button onclick="nextStep()" class="btn-primary-cycle px-8 py-3 rounded-full text-sm font-medium">开始记录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB CYCLE STEP 3 ==================== -->
+    <div id="step-3-cycle" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6 scroll-area">
+            <div class="step-indicator" id="indicator-cycle-3">
+                <div class="step-dot completed-cycle"></div>
+                <div class="step-dot completed-cycle"></div>
+                <div class="step-dot active-cycle"></div>
+                <div class="step-dot"></div>
+            </div>
+            <div class="text-center mb-6">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-cycle">STEP 03 · 碳循环</p>
+                <h2 class="text-3xl font-bold mb-2">碳循环记录</h2>
+                <p class="text-apple-text-dim text-sm">根据今日碳日类型追踪摄入</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4" id="today-cycle-card">
+                <div class="text-center mb-4">
+                    <p class="text-sm text-apple-text-dim mb-1">今日是</p>
+                    <div class="text-3xl font-bold number-display" id="today-cycle-type">--</div>
+                    <p class="text-xs text-apple-text-dim mt-1" id="today-cycle-date">--</p>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div><p class="text-xs text-apple-text-dim">碳水目标</p><p class="text-lg font-medium" id="today-cycle-carb">--</p></div>
+                    <div><p class="text-xs text-apple-text-dim">蛋白质目标</p><p class="text-lg font-medium" id="today-cycle-protein">--</p></div>
+                    <div><p class="text-xs text-apple-text-dim">脂肪目标</p><p class="text-lg font-medium" id="today-cycle-fat">--</p></div>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <h3 class="text-lg font-semibold mb-4">今日体重</h3>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs text-apple-text-dim mb-2">日期</label>
+                        <input type="date" id="cycle-record-date" class="input-apple input-apple-cycle w-full px-3 py-2 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-apple-text-dim mb-2">空腹体重 (kg)</label>
+                        <input type="number" id="cycle-record-weight" step="0.1" class="input-apple input-apple-cycle w-full px-3 py-3 rounded-xl text-center text-xl font-bold" placeholder="--">
+                    </div>
+                </div>
+                <button onclick="saveWeight()" class="btn-primary-cycle w-full py-3 rounded-xl text-sm font-medium mb-4">记录体重</button>
+                <div id="cycle-recent-weights" class="space-y-2 max-h-32 overflow-y-auto">
+                    <p class="text-xs text-apple-text-dim/60 text-center py-2">暂无记录</p>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">饮食记录</h3>
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="text-center p-2 rounded-xl bg-blue-400/10">
+                        <p class="text-xs text-blue-400">碳水</p>
+                        <p class="text-lg font-bold number-display"><span id="cycle-today-carb">0</span><span class="text-xs">g</span></p>
+                    </div>
+                    <div class="text-center p-2 rounded-xl bg-green-400/10">
+                        <p class="text-xs text-green-400">蛋白质</p>
+                        <p class="text-lg font-bold number-display"><span id="cycle-today-protein">0</span><span class="text-xs">g</span></p>
+                    </div>
+                    <div class="text-center p-2 rounded-xl bg-yellow-400/10">
+                        <p class="text-xs text-yellow-400">脂肪</p>
+                        <p class="text-lg font-bold number-display"><span id="cycle-today-fat">0</span><span class="text-xs">g</span></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-2 mb-3">
+                    <select id="cycle-meal-type" class="input-apple input-apple-cycle w-full px-2 py-2 rounded-lg text-sm">
+                        <option value="早餐">早餐</option>
+                        <option value="午餐">午餐</option>
+                        <option value="晚餐">晚餐</option>
+                        <option value="加餐">加餐</option>
+                    </select>
+                    <input type="number" id="cycle-meal-carb" class="input-apple input-apple-cycle w-full px-2 py-2 rounded-lg text-sm text-center" placeholder="碳水">
+                    <input type="number" id="cycle-meal-protein" class="input-apple input-apple-cycle w-full px-2 py-2 rounded-lg text-sm text-center" placeholder="蛋白质">
+                    <input type="number" id="cycle-meal-fat" class="input-apple input-apple-cycle w-full px-2 py-2 rounded-lg text-sm text-center" placeholder="脂肪">
+                </div>
+                <button onclick="saveCycleMeal()" class="btn-primary-cycle w-full py-3 rounded-xl text-sm font-medium mb-3">添加记录</button>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="text-apple-text-dim text-xs border-b border-apple-border"><th class="text-left py-1">餐次</th><th class="text-right py-1">碳</th><th class="text-right py-1">蛋</th><th class="text-right py-1">脂</th><th class="text-right py-1">热</th><th class="text-right py-1"></th></tr></thead>
+                        <tbody id="cycle-meal-list"><tr><td colspan="6" class="text-center text-xs text-apple-text-dim/60 py-3">今日暂无记录</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="text-center mb-4">
+                <button onclick="resetPlan()" class="text-xs text-apple-text-dim hover:text-red-400 transition-colors flex items-center gap-1 mx-auto">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    重新计划
+                </button>
+            </div>
+            <div class="flex justify-between mb-8">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">上一步</button>
+                <button onclick="nextStep()" class="btn-primary-cycle px-8 py-3 rounded-full text-sm font-medium">查看仪表盘</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CARB CYCLE STEP 4 ==================== -->
+    <div id="step-4-cycle" class="step-container">
+        <div class="max-w-3xl mx-auto w-full px-6 scroll-area">
+            <div class="step-indicator" id="indicator-cycle-4">
+                <div class="step-dot completed-cycle"></div>
+                <div class="step-dot completed-cycle"></div>
+                <div class="step-dot completed-cycle"></div>
+                <div class="step-dot active-cycle"></div>
+            </div>
+            <div class="text-center mb-6">
+                <p class="text-xs font-medium tracking-widest uppercase mb-2 text-theme-cycle">DASHBOARD · 碳循环</p>
+                <h2 class="text-3xl font-bold mb-2">碳循环仪表盘</h2>
+                <p class="text-apple-text-dim text-sm">体重趋势与周进度</p>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">体重趋势</h3>
+                    <div class="flex gap-2">
+                        <button onclick="setChartRange(7)" id="cycle-chart-7d" class="px-3 py-1 rounded-lg text-xs border border-amber-500 bg-amber-500/20 text-amber-400">7天</button>
+                        <button onclick="setChartRange(30)" id="cycle-chart-30d" class="px-3 py-1 rounded-lg text-xs border border-apple-border text-apple-text-dim">30天</button>
+                    </div>
+                </div>
+                <div class="relative h-48 w-full">
+                    <svg id="cycle-weight-chart" class="w-full h-full" viewBox="0 0 600 200" preserveAspectRatio="none">
+                        <line x1="0" y1="170" x2="600" y2="170" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <line x1="0" y1="130" x2="600" y2="130" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <line x1="0" y1="90" x2="600" y2="90" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <line x1="0" y1="50" x2="600" y2="50" stroke="#424245" stroke-width="1" opacity="0.3"></line>
+                        <path id="cycle-chart-area" fill="url(#gradientArea2)" opacity="0.3"></path>
+                        <path id="cycle-chart-line" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="chart-line-cycle"></path>
+                        <g id="cycle-chart-dots"></g>
+                        <defs>
+                            <lineargradient id="gradientArea2" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.4"></stop>
+                                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"></stop>
+                            </lineargradient>
+                        </defs>
+                    </svg>
+                    <div id="cycle-chart-labels" class="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-apple-text-dim px-2">
+                        <span>--</span><span>--</span>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="glass-card rounded-3xl p-4 text-center">
+                    <p class="text-xs text-apple-text-dim mb-1">本周平均</p>
+                    <p class="text-2xl font-bold number-display" id="cycle-week-avg">--</p>
+                    <span class="text-xs text-apple-text-dim">kg</span>
+                </div>
+                <div class="glass-card rounded-3xl p-4 text-center">
+                    <p class="text-xs text-apple-text-dim mb-1">较上周变化</p>
+                    <p class="text-2xl font-bold number-display" id="cycle-week-change">--</p>
+                    <span class="text-xs text-apple-text-dim">kg</span>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-6 mb-4">
+                <h3 class="text-lg font-semibold mb-4 text-center">今日营养素进度</h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="text-center">
+                        <div class="relative w-24 h-24 mx-auto mb-2">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="48" cy="48" r="40" stroke="#1c1c1e" stroke-width="6" fill="none"></circle>
+                                <circle id="cycle-carb-ring" cx="48" cy="48" r="40" stroke="#f59e0b" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-1000"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-sm font-bold number-display" id="cycle-carb-percent">0%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-apple-text-dim">碳水</p>
+                        <p class="text-xs text-apple-text-dim/60"><span id="cycle-carb-current">0</span>/<span id="cycle-carb-target">--</span>g</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="relative w-24 h-24 mx-auto mb-2">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="48" cy="48" r="40" stroke="#1c1c1e" stroke-width="6" fill="none"></circle>
+                                <circle id="cycle-protein-ring" cx="48" cy="48" r="40" stroke="#4ade80" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-1000"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-sm font-bold number-display" id="cycle-protein-percent">0%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-apple-text-dim">蛋白质</p>
+                        <p class="text-xs text-apple-text-dim/60"><span id="cycle-protein-current">0</span>/<span id="cycle-protein-target">--</span>g</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="relative w-24 h-24 mx-auto mb-2">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="48" cy="48" r="40" stroke="#1c1c1e" stroke-width="6" fill="none"></circle>
+                                <circle id="cycle-fat-ring" cx="48" cy="48" r="40" stroke="#facc15" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="transition-all duration-1000"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-sm font-bold number-display" id="cycle-fat-percent">0%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-apple-text-dim">脂肪</p>
+                        <p class="text-xs text-apple-text-dim/60"><span id="cycle-fat-current">0</span>/<span id="cycle-fat-target">--</span>g</p>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card rounded-3xl p-4 mb-8">
+                <p class="text-sm text-amber-400 font-medium mb-1">碳循环提醒</p>
+                <p class="text-xs text-apple-text-dim leading-relaxed">高碳日不是欺骗日，热量需保持基本一致。把高碳日安排在训练量最大的两天。</p>
+            </div>
+            <div class="flex justify-between mb-8">
+                <button onclick="prevStep()" class="btn-secondary px-6 py-3 rounded-full text-sm font-medium">上一步</button>
+                <button onclick="goToStep(0)" class="btn-primary-cycle px-8 py-3 rounded-full text-sm font-medium">完成，返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'carb-drop';
+        let currentStep = 0;
+
+        function getLocalDateStr() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        let state = {
+            gender: 'male', ratio: '532', lossRate: 3,
+            bmr: 0, tdee: 0, trainingBurn: 0,
+            carbTarget: 0, proteinTarget: 0, fatTarget: 0,
+            weights: [], meals: [], chartRange: 7,
+            bodyType: 'ecto', proteinFactor: 1.2, cycleWeight: 75,
+            weekSchedule: ['mid','high','mid','low','mid','high','low'],
+            cycleMeals: []
+        };
+
+        const stepMap = {
+            'carb-drop': ['step-0', 'step-1-drop', 'step-2-drop', 'step-3-drop', 'step-4-drop'],
+            'carb-cycle': ['step-0', 'step-1-cycle', 'step-2-cycle', 'step-3-cycle', 'step-4-cycle']
+        };
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const dropBtn = document.getElementById('mode-carb-drop');
+            const cycleBtn = document.getElementById('mode-carb-cycle');
+
+            if (mode === 'carb-drop') {
+                dropBtn.className = 'active-drop';
+                cycleBtn.className = '';
+            } else {
+                dropBtn.className = '';
+                cycleBtn.className = 'active-cycle';
+            }
+
+            // Update hero page theme
+            const hero = document.getElementById('step-0');
+            if (mode === 'carb-drop') {
+                hero.classList.remove('gradient-hero-cycle');
+                hero.classList.add('gradient-hero-drop');
+                document.getElementById('hero-subtitle').className = 'text-sm font-medium tracking-widest uppercase mb-6 text-theme-drop';
+                document.getElementById('hero-btn').className = 'btn-primary-drop px-10 py-4 rounded-full text-base font-medium';
+                document.getElementById('hero-goal').className = 'text-2xl font-bold number-display text-theme-drop';
+            } else {
+                hero.classList.remove('gradient-hero-drop');
+                hero.classList.add('gradient-hero-cycle');
+                document.getElementById('hero-subtitle').className = 'text-sm font-medium tracking-widest uppercase mb-6 text-theme-cycle';
+                document.getElementById('hero-btn').className = 'btn-primary-cycle px-10 py-4 rounded-full text-base font-medium';
+                document.getElementById('hero-goal').className = 'text-2xl font-bold number-display text-theme-cycle';
+            }
+
+            // 清除所有 step-container 的 active 类，防止模式切换时内容重叠
+            document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+
+            // 始终回到初始页面（首页）
+            document.getElementById('step-0').classList.add('active');
+            currentStep = 0;
+            updateHeroButton();
+            window.scrollTo(0, 0);
+        }
+
+        function goToStep(n) {
+            const ids = stepMap[currentMode];
+            const currentId = ids[currentStep];
+            const nextId = ids[n];
+            if (currentId) document.getElementById(currentId).classList.remove('active');
+            if (nextId) document.getElementById(nextId).classList.add('active');
+            currentStep = n;
+            window.scrollTo(0, 0);
+            if (n === 0) {
+                const goalText = document.getElementById('hero-goal').textContent;
+                const progress = parseInt(goalText) || 0;
+                refreshQuote(progress);
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < 4) goToStep(currentStep + 1);
+        }
+
+        function prevStep() {
+            if (currentStep > 0) goToStep(currentStep - 1);
+        }
+
+        function setGender(g) {
+            state.gender = g;
+            updateToggle('gender-male', 'gender-female', g === 'male');
+        }
+
+        function setRatio(r) {
+            state.ratio = r;
+            const a = document.getElementById('ratio-532');
+            const b = document.getElementById('ratio-442');
+            if (!a || !b) return;
+            if (r === '532') {
+                a.className = 'flex-1 py-3 rounded-xl border border-apple-blue bg-apple-blue/20 text-apple-blue text-sm font-medium transition-all';
+                b.className = 'flex-1 py-3 rounded-xl border border-apple-border bg-transparent text-apple-text-dim text-sm font-medium transition-all';
+            } else {
+                b.className = 'flex-1 py-3 rounded-xl border border-apple-blue bg-apple-blue/20 text-apple-blue text-sm font-medium transition-all';
+                a.className = 'flex-1 py-3 rounded-xl border border-apple-border bg-transparent text-apple-text-dim text-sm font-medium transition-all';
+            }
+        }
+
+        function setLossRate(rate) {
+            const customContainer = document.getElementById('custom-rate-container');
+            const customBtn = document.getElementById('rate-custom');
+
+            if (rate === 'custom') {
+                state.lossRate = 'custom';
+                customContainer.classList.remove('hidden');
+                const inputVal = parseFloat(document.getElementById('custom-rate-input').value) || 6;
+                state.customLossRate = Math.min(10, Math.max(5.1, inputVal));
+                // 更新自定义按钮样式
+                const activeClass = currentMode === 'carb-drop' ? 'border-blue-500 bg-blue-500/20 text-blue-400' : 'border-amber-500 bg-amber-500/20 text-amber-400';
+                customBtn.className = `flex-1 py-2 rounded-xl border text-sm font-medium ${activeClass}`;
+            } else {
+                state.lossRate = rate;
+                state.customLossRate = null;
+                customContainer.classList.add('hidden');
+                const inactiveClass = 'border-apple-border bg-transparent text-apple-text-dim';
+                customBtn.className = `flex-1 py-2 rounded-xl border text-sm font-medium ${inactiveClass}`;
+            }
+
+            [3,4,5].forEach(r => {
+                const el = document.getElementById('rate-' + r);
+                if (el) {
+                    const isActive = r === rate;
+                    const activeClass = currentMode === 'carb-drop' ? 'border-blue-500 bg-blue-500/20 text-blue-400' : 'border-amber-500 bg-amber-500/20 text-amber-400';
+                    const inactiveClass = 'border-apple-border bg-transparent text-apple-text-dim';
+                    el.className = `flex-1 py-2 rounded-xl border text-sm font-medium ${isActive ? activeClass : inactiveClass}`;
+                }
+            });
+            calculateGoal();
+            saveState();
+        }
+
+        function setCustomLossRate(val) {
+            let rate = parseFloat(val);
+            if (isNaN(rate)) return;
+            rate = Math.min(10, Math.max(5.1, rate));
+            state.customLossRate = rate;
+            calculateGoal();
+            saveState();
+        }
+
+        function updateToggle(id1, id2, firstActive) {
+            const a = document.getElementById(id1), b = document.getElementById(id2);
+            if (!a || !b) return;
+            const activeColor = currentMode === 'carb-drop' ? 'text-apple-blue border-apple-blue' : 'text-amber-400 border-amber-500';
+            if (firstActive) {
+                a.classList.remove('bg-transparent', 'text-apple-text-dim', 'border-apple-border');
+                a.classList.add('bg-apple-card', activeColor);
+                b.classList.remove('bg-apple-card', 'text-apple-blue', 'text-amber-400', 'border-apple-blue', 'border-amber-500');
+                b.classList.add('bg-transparent', 'text-apple-text-dim', 'border-apple-border');
+            } else {
+                b.classList.remove('bg-transparent', 'text-apple-text-dim', 'border-apple-border');
+                b.classList.add('bg-apple-card', activeColor);
+                a.classList.remove('bg-apple-card', 'text-apple-blue', 'text-amber-400', 'border-apple-blue', 'border-amber-500');
+                a.classList.add('bg-transparent', 'text-apple-text-dim', 'border-apple-border');
+            }
+        }
+
+        function calculateAndNext() {
+            calculateMetabolism();
+            nextStep();
+        }
+
+        function calculateMetabolism() {
+            const age = parseInt(document.getElementById('age').value) || 25;
+            const height = parseInt(document.getElementById('height').value) || 175;
+            const weight = parseFloat(document.getElementById('weight').value) || 90;
+            const trainingTime = parseInt(document.getElementById('training-time').value) || 70;
+            const trainingLevel = parseInt(document.getElementById('training-level').value) || 8;
+
+            let bmr = state.gender === 'male'
+                ? 10 * weight + 6.25 * height - 5 * age + 5
+                : 10 * weight + 6.25 * height - 5 * age - 161;
+
+            const trainingBurn = Math.round(trainingTime * trainingLevel);
+            const tdee = Math.round(bmr + trainingBurn);
+            let cr = state.ratio === '532' ? [0.5,0.3,0.2] : [0.4,0.4,0.2];
+
+            state.bmr = Math.round(bmr); state.tdee = tdee; state.trainingBurn = trainingBurn;
+            state.carbTarget = Math.round(tdee * cr[0] / 4);
+            state.proteinTarget = Math.round(tdee * cr[1] / 4);
+            state.fatTarget = Math.round(tdee * cr[2] / 9);
+
+            // 首次计算时保存计划起始体重
+            if (!state.planStartWeight) {
+                state.planStartWeight = weight;
+                state.planStartDate = new Date().toISOString().split('T')[0];
+            }
+
+            document.getElementById('bmr-result').textContent = state.bmr;
+            document.getElementById('training-result').textContent = state.trainingBurn;
+            document.getElementById('tdee-result').textContent = state.tdee;
+            document.getElementById('carb-grams').textContent = state.carbTarget;
+            document.getElementById('protein-grams').textContent = state.proteinTarget;
+            document.getElementById('fat-grams').textContent = state.fatTarget;
+            document.getElementById('carb-bar').style.width = '50%';
+            document.getElementById('protein-bar').style.width = '30%';
+            document.getElementById('fat-bar').style.width = '20%';
+            document.getElementById('carb-target-display').textContent = state.carbTarget;
+            document.getElementById('protein-target-display').textContent = state.proteinTarget;
+            document.getElementById('fat-target-display').textContent = state.fatTarget;
+
+            document.getElementById('current-weight-goal').value = weight;
+            calculateGoal();
+            saveState();
+        }
+
+        function calculateGoal() {
+            const current = parseFloat(document.getElementById('current-weight-goal').value) || 90;
+            const target = parseFloat(document.getElementById('target-weight').value) || 75;
+            const toLose = current - target;
+            if (toLose <= 0) {
+                document.getElementById('goal-months').textContent = '0';
+                document.getElementById('weight-to-lose').textContent = '0';
+                document.getElementById('weekly-target').textContent = '0';
+                return;
+            }
+            let effectiveRate = state.lossRate;
+            if (state.lossRate === 'custom' && state.customLossRate) {
+                effectiveRate = state.customLossRate;
+            }
+            const monthlyLoss = current * (effectiveRate / 100);
+            const months = Math.ceil(toLose / monthlyLoss);
+            const targetDate = new Date(); targetDate.setMonth(targetDate.getMonth() + months);
+            document.getElementById('goal-months').textContent = months;
+            document.getElementById('goal-date').textContent = '预计到达：' + targetDate.toLocaleDateString('zh-CN');
+            document.getElementById('weight-to-lose').textContent = toLose.toFixed(1);
+            document.getElementById('weekly-target').textContent = (monthlyLoss / 4).toFixed(2);
+        }
+
+        function setBodyType(type) {
+            state.bodyType = type;
+            const endoBtn = document.getElementById('type-endo');
+            const ectoBtn = document.getElementById('type-ecto');
+            if (!endoBtn || !ectoBtn) return;
+
+            const activeClass = 'flex-1 py-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-400 text-sm font-medium';
+            const inactiveClass = 'flex-1 py-3 rounded-xl border border-apple-border bg-transparent text-apple-text-dim text-sm font-medium';
+
+            if (type === 'endo') {
+                endoBtn.className = activeClass;
+                ectoBtn.className = inactiveClass;
+            } else {
+                endoBtn.className = inactiveClass;
+                ectoBtn.className = activeClass;
+            }
+            calculateCycle();
+        }
+
+        function calculateCycle() {
+            const weight = parseFloat(document.getElementById('cycle-weight').value) || 75;
+            const factor = parseFloat(document.getElementById('protein-factor').value) || 1.2;
+            state.cycleWeight = weight; state.proteinFactor = factor;
+
+            // 首次计算时保存计划起始体重
+            if (!state.planStartWeight) {
+                state.planStartWeight = weight;
+                state.planStartDate = new Date().toISOString().split('T')[0];
+            }
+            
+
+            const dailyCarb = state.bodyType === 'endo' ? weight * 2 : weight * 3;
+            const dailyFat = state.bodyType === 'endo' ? weight * 0.8 : weight * 1.1;
+            const dailyProtein = weight * factor;
+
+            const weekCarb = dailyCarb * 7;
+            const weekFat = dailyFat * 7;
+            const weekProtein = dailyProtein * 7;
+
+            const highCarb = Math.round(weekCarb * 0.50 / 2);
+            const highFat = Math.round(weekFat * 0.15 / 2);
+            const highProtein = Math.round(weekProtein / 7);
+
+            const midCarb = Math.round(weekCarb * 0.35 / 3);
+            const midFat = Math.round(weekFat * 0.35 / 3);
+            const midProtein = Math.round(weekProtein / 7);
+
+            const lowCarb = Math.round(weekCarb * 0.15 / 2);
+            const lowFat = Math.round(weekFat * 0.50 / 2);
+            const lowProtein = Math.round(weekProtein / 7);
+
+            document.getElementById('high-carb').textContent = highCarb;
+            document.getElementById('high-fat').textContent = highFat;
+            document.getElementById('high-protein').textContent = highProtein;
+            document.getElementById('mid-carb').textContent = midCarb;
+            document.getElementById('mid-fat').textContent = midFat;
+            document.getElementById('mid-protein').textContent = midProtein;
+            document.getElementById('low-carb').textContent = lowCarb;
+            document.getElementById('low-fat').textContent = lowFat;
+            document.getElementById('low-protein').textContent = lowProtein;
+
+            renderWeekSchedule();
+            updateCycleTodayCard();
+            saveState();
+        }
+
+        function renderWeekSchedule() {
+            const days = ['周一','周二','周三','周四','周五','周六','周日'];
+            const container = document.getElementById('week-schedule');
+            container.innerHTML = state.weekSchedule.map((type, i) => {
+                const cls = type === 'high' ? 'carb-day-high' : type === 'mid' ? 'carb-day-mid' : 'carb-day-low';
+                const label = type === 'high' ? '高' : type === 'mid' ? '中' : '低';
+                const color = type === 'high' ? 'text-amber-400' : type === 'mid' ? 'text-blue-400' : 'text-green-400';
+                return `<div class="day-card glass-card rounded-2xl p-3 text-center ${cls}" onclick="toggleDayType(${i})">
+                    <p class="text-xs text-apple-text-dim mb-1">${days[i]}</p>
+                    <p class="text-xl font-bold ${color}">${label}</p>
+                    <p class="text-xs text-apple-text-dim mt-1">碳日</p>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleDayType(index) {
+            const order = ['low','mid','high'];
+            state.weekSchedule[index] = order[(order.indexOf(state.weekSchedule[index]) + 1) % 3];
+            renderWeekSchedule();
+            updateCycleTodayCard();
+            saveState();
+        }
+
+        function getTodayType() {
+            const day = (new Date().getDay() + 6) % 7;
+            return state.weekSchedule[day];
+        }
+
+        function updateCycleTodayCard() {
+            const type = getTodayType();
+            const label = type === 'high' ? '高碳日' : type === 'mid' ? '中碳日' : '低碳日';
+            const color = type === 'high' ? 'text-amber-400' : type === 'mid' ? 'text-blue-400' : 'text-green-400';
+            const card = document.getElementById('today-cycle-card');
+            card.className = 'glass-card rounded-3xl p-6 mb-4 ' + (type === 'high' ? 'carb-day-high' : type === 'mid' ? 'carb-day-mid' : 'carb-day-low');
+            const typeEl = document.getElementById('today-cycle-type');
+            typeEl.textContent = label;
+            typeEl.className = 'text-3xl font-bold number-display ' + color;
+            document.getElementById('today-cycle-date').textContent = new Date().toLocaleDateString('zh-CN');
+
+            const tMap = { high: ['high-carb','high-protein','high-fat'], mid: ['mid-carb','mid-protein','mid-fat'], low: ['low-carb','low-protein','low-fat'] };
+            const t = tMap[type];
+            document.getElementById('today-cycle-carb').textContent = document.getElementById(t[0]).textContent + 'g';
+            document.getElementById('today-cycle-protein').textContent = document.getElementById(t[1]).textContent + 'g';
+            document.getElementById('today-cycle-fat').textContent = document.getElementById(t[2]).textContent + 'g';
+        }
+
+        function saveWeight() {
+            const date = currentMode === 'carb-drop'
+                ? document.getElementById('record-date').value
+                : document.getElementById('cycle-record-date').value;
+            const weight = parseFloat(currentMode === 'carb-drop'
+                ? document.getElementById('record-weight').value
+                : document.getElementById('cycle-record-weight').value);
+            if (!date || !weight) return;
+            const existing = state.weights.findIndex(w => w.date === date);
+            if (existing >= 0) state.weights[existing].weight = weight;
+            else state.weights.push({ date, weight });
+            state.weights.sort((a, b) => new Date(a.date) - new Date(b.date));
+            saveState();
+            updateRecentWeights();
+            if (currentMode === 'carb-drop') document.getElementById('record-weight').value = '';
+            else document.getElementById('cycle-record-weight').value = '';
+        }
+
+        function deleteWeight(index) {
+            if (!confirm('确定要删除这条体重记录吗？')) return;
+            state.weights.splice(index, 1);
+            saveState();
+            updateRecentWeights();
+            updateDashboard();
+            updateCycleDashboard();
+            updateHeroStats();
+        }
+
+        function updateRecentWeights() {
+            const ids = ['recent-weights', 'cycle-recent-weights'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (state.weights.length === 0) {
+                    el.innerHTML = '<p class="text-xs text-apple-text-dim/60 text-center py-2">暂无记录</p>';
+                    return;
+                }
+                const recent = state.weights.slice(-5).reverse();
+                el.innerHTML = recent.map((w, idx) => {
+                    const realIndex = state.weights.length - 1 - idx;
+                    return `<div class="flex justify-between items-center py-2 px-3 rounded-lg bg-apple-gray/30 group">
+                        <span class="text-xs text-apple-text-dim">${w.date}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm font-medium text-apple-text">${w.weight} kg</span>
+                            <button onclick="deleteWeight(${realIndex})" class="text-apple-text-dim hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100" title="删除">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+            });
+        }
+
+        function saveMeal() {
+            const type = document.getElementById('meal-type').value;
+            const carb = parseFloat(document.getElementById('meal-carb').value) || 0;
+            const protein = parseFloat(document.getElementById('meal-protein').value) || 0;
+            const fat = parseFloat(document.getElementById('meal-fat').value) || 0;
+            if (carb === 0 && protein === 0 && fat === 0) return;
+            const today = getLocalDateStr();
+            state.meals.push({ date: today, type, carb, protein, fat, calories: carb * 4 + protein * 4 + fat * 9 });
+            saveState();
+            updateMealList();
+            updateDashboard();
+            document.getElementById('meal-carb').value = '';
+            document.getElementById('meal-protein').value = '';
+            document.getElementById('meal-fat').value = '';
+        }
+
+        function saveCycleMeal() {
+            const type = document.getElementById('cycle-meal-type').value;
+            const carb = parseFloat(document.getElementById('cycle-meal-carb').value) || 0;
+            const protein = parseFloat(document.getElementById('cycle-meal-protein').value) || 0;
+            const fat = parseFloat(document.getElementById('cycle-meal-fat').value) || 0;
+            if (carb === 0 && protein === 0 && fat === 0) return;
+            const today = getLocalDateStr();
+            state.cycleMeals.push({ date: today, type, carb, protein, fat, calories: carb * 4 + protein * 4 + fat * 9 });
+            saveState();
+            updateCycleMealList();
+            updateCycleDashboard();
+            document.getElementById('cycle-meal-carb').value = '';
+            document.getElementById('cycle-meal-protein').value = '';
+            document.getElementById('cycle-meal-fat').value = '';
+        }
+
+        function updateMealList() {
+            const today = getLocalDateStr();
+            const list = state.meals.filter(m => m.date === today);
+            const container = document.getElementById('meal-list');
+            if (list.length === 0) {
+                container.innerHTML = '<tr><td colspan="6" class="text-center text-xs text-apple-text-dim/60 py-3">今日暂无记录</td></tr>';
+                return;
+            }
+            container.innerHTML = list.map(m => mealRow(m, state.meals.indexOf(m), false)).join('');
+        }
+
+        function updateCycleMealList() {
+            const today = getLocalDateStr();
+            const list = state.cycleMeals.filter(m => m.date === today);
+            const container = document.getElementById('cycle-meal-list');
+            if (list.length === 0) {
+                container.innerHTML = '<tr><td colspan="6" class="text-center text-xs text-apple-text-dim/60 py-3">今日暂无记录</td></tr>';
+                return;
+            }
+            container.innerHTML = list.map(m => mealRow(m, state.cycleMeals.indexOf(m), true)).join('');
+        }
+
+        function mealRow(m, idx, isCycle) {
+            return `<tr class="border-b border-apple-border/50 last:border-0">
+                <td class="py-1 text-apple-text">${m.type}</td>
+                <td class="py-1 text-right text-blue-400">${m.carb}g</td>
+                <td class="py-1 text-right text-green-400">${m.protein}g</td>
+                <td class="py-1 text-right text-yellow-400">${m.fat}g</td>
+                <td class="py-1 text-right text-apple-text-dim">${m.calories}</td>
+                <td class="py-1 text-right"><button onclick="deleteMeal(${idx}, ${isCycle})" class="text-apple-text-dim hover:text-red-400 text-xs">删除</button></td>
+            </tr>`;
+        }
+
+        function deleteMeal(index, isCycle) {
+            if (isCycle) state.cycleMeals.splice(index, 1);
+            else state.meals.splice(index, 1);
+            saveState();
+            if (isCycle) { updateCycleMealList(); updateCycleDashboard(); }
+            else { updateMealList(); updateDashboard(); }
+        }
+
+        function updateDashboard() {
+            const today = getLocalDateStr();
+            const meals = state.meals.filter(m => m.date === today);
+            const tc = meals.reduce((s, m) => s + m.carb, 0);
+            const tp = meals.reduce((s, m) => s + m.protein, 0);
+            const tf = meals.reduce((s, m) => s + m.fat, 0);
+
+            document.getElementById('today-carb').textContent = Math.round(tc);
+            document.getElementById('today-protein').textContent = Math.round(tp);
+            document.getElementById('today-fat').textContent = Math.round(tf);
+            document.getElementById('carb-current').textContent = Math.round(tc);
+            document.getElementById('protein-current').textContent = Math.round(tp);
+            document.getElementById('fat-current').textContent = Math.round(tf);
+
+            updateRing('carb-ring', 'carb-percent', state.carbTarget, tc, 251.33);
+            updateRing('protein-ring', 'protein-percent', state.proteinTarget, tp, 251.33);
+            updateRing('fat-ring', 'fat-percent', state.fatTarget, tf, 251.33);
+
+            updateChart('weight-chart', 'chart-area', 'chart-line', 'chart-dots', 'chart-labels');
+            updateWeeklyAnalysis('week-avg', 'week-change', 'adjustment-advice', false);
+            updateHeroStats();
+        }
+
+        function updateCycleDashboard() {
+            const today = getLocalDateStr();
+            const meals = state.cycleMeals.filter(m => m.date === today);
+            const tc = meals.reduce((s, m) => s + m.carb, 0);
+            const tp = meals.reduce((s, m) => s + m.protein, 0);
+            const tf = meals.reduce((s, m) => s + m.fat, 0);
+
+            document.getElementById('cycle-today-carb').textContent = Math.round(tc);
+            document.getElementById('cycle-today-protein').textContent = Math.round(tp);
+            document.getElementById('cycle-today-fat').textContent = Math.round(tf);
+            document.getElementById('cycle-carb-current').textContent = Math.round(tc);
+            document.getElementById('cycle-protein-current').textContent = Math.round(tp);
+            document.getElementById('cycle-fat-current').textContent = Math.round(tf);
+
+            const type = getTodayType();
+            const tMap = { high: ['high-carb','high-protein','high-fat'], mid: ['mid-carb','mid-protein','mid-fat'], low: ['low-carb','low-protein','low-fat'] };
+            const t = tMap[type];
+            const cTarget = parseInt(document.getElementById(t[0]).textContent) || 0;
+            const pTarget = parseInt(document.getElementById(t[1]).textContent) || 0;
+            const fTarget = parseInt(document.getElementById(t[2]).textContent) || 0;
+
+            document.getElementById('cycle-carb-target').textContent = cTarget;
+            document.getElementById('cycle-protein-target').textContent = pTarget;
+            document.getElementById('cycle-fat-target').textContent = fTarget;
+
+            updateRing('cycle-carb-ring', 'cycle-carb-percent', cTarget, tc, 251.33);
+            updateRing('cycle-protein-ring', 'cycle-protein-percent', pTarget, tp, 251.33);
+            updateRing('cycle-fat-ring', 'cycle-fat-percent', fTarget, tf, 251.33);
+
+            updateChart('cycle-weight-chart', 'cycle-chart-area', 'cycle-chart-line', 'cycle-chart-dots', 'cycle-chart-labels');
+            updateWeeklyAnalysis('cycle-week-avg', 'cycle-week-change', null, true);
+        }
+
+        function updateRing(ringId, pctId, target, current, circumference) {
+            const pct = target ? Math.min(100, (current / target) * 100) : 0;
+            const el = document.getElementById(ringId);
+            if (el) el.style.strokeDashoffset = circumference * (1 - pct / 100);
+            const pctEl = document.getElementById(pctId);
+            if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+        }
+
+        function updateChart(svgId, areaId, lineId, dotsId, labelsId) {
+            const range = state.chartRange;
+            const endDate = new Date();
+            const startDate = new Date(); startDate.setDate(endDate.getDate() - range);
+            const filtered = state.weights.filter(w => {
+                const d = new Date(w.date);
+                return d >= startDate && d <= endDate;
+            });
+            if (filtered.length < 2) {
+                document.getElementById(lineId).setAttribute('d', '');
+                document.getElementById(areaId).setAttribute('d', '');
+                document.getElementById(dotsId).innerHTML = '';
+                document.getElementById(labelsId).innerHTML = '<span>--</span><span>--</span>';
+                return;
+            }
+            const weights = filtered.map(w => w.weight);
+            const minW = Math.min(...weights) - 0.5;
+            const maxW = Math.max(...weights) + 0.5;
+            const rangeW = maxW - minW || 1;
+            const points = filtered.map((w, i) => {
+                const x = (i / (filtered.length - 1)) * 580 + 10;
+                const y = 190 - ((w.weight - minW) / rangeW) * 160;
+                return { x, y, weight: w.weight, date: w.date };
+            });
+            const lineD = points.map((p, i) => (i === 0 ? 'M' : 'L') + `${p.x},${p.y}`).join(' ');
+            const areaD = lineD + ` L${points[points.length-1].x},200 L${points[0].x},200 Z`;
+            document.getElementById(lineId).setAttribute('d', lineD);
+            document.getElementById(areaId).setAttribute('d', areaD);
+            document.getElementById(dotsId).innerHTML = points.map(p => `
+                <circle cx="${p.x}" cy="${p.y}" r="4" fill="${currentMode === 'carb-drop' ? '#0071e3' : '#f59e0b'}" class="weight-dot"
+                    onmouseover="showTooltip(evt, '${p.date}', ${p.weight})"
+                    onmouseout="hideTooltip()"/>
+            `).join('');
+            document.getElementById(labelsId).innerHTML = `<span>${filtered[0].date.slice(5)}</span><span>${filtered[filtered.length-1].date.slice(5)}</span>`;
+        }
+
+        function setChartRange(days) {
+            state.chartRange = days;
+            ['chart-7d','chart-30d','cycle-chart-7d','cycle-chart-30d'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const isDrop = id.includes('chart-') && !id.includes('cycle-');
+                const activeClass = isDrop ? 'border-blue-500 bg-blue-500/20 text-blue-400' : 'border-amber-500 bg-amber-500/20 text-amber-400';
+                const inactiveClass = 'border-apple-border text-apple-text-dim';
+                const isActive = (id.includes('7d') && days === 7) || (id.includes('30d') && days === 30);
+                el.className = `px-3 py-1 rounded-lg text-xs border ${isActive ? activeClass : inactiveClass}`;
+            });
+            updateDashboard();
+            updateCycleDashboard();
+        }
+
+        function updateWeeklyAnalysis(avgId, changeId, adviceId, isCycle) {
+            if (state.weights.length < 7) {
+                document.getElementById(avgId).textContent = '--';
+                document.getElementById(changeId).textContent = '--';
+                if (adviceId) document.getElementById(adviceId).textContent = '记录满7天后生成建议';
+                return;
+            }
+            const recent = state.weights.slice(-7);
+            const avg = recent.reduce((s, w) => s + w.weight, 0) / recent.length;
+            let change = 0;
+            if (state.weights.length >= 14) {
+                const prev = state.weights.slice(-14, -7);
+                change = avg - prev.reduce((s, w) => s + w.weight, 0) / prev.length;
+            }
+            document.getElementById(avgId).textContent = avg.toFixed(1);
+            const cEl = document.getElementById(changeId);
+            cEl.textContent = (change > 0 ? '+' : '') + change.toFixed(2);
+            cEl.className = 'text-2xl font-bold number-display ' + (change < 0 ? 'text-green-400' : change > 0 ? 'text-red-400' : 'text-apple-text');
+            if (adviceId) {
+                const weeklyTarget = parseFloat(document.getElementById('weekly-target').textContent) || 0.5;
+                const actualLoss = -change;
+                if (actualLoss >= weeklyTarget * 0.8) {
+                    document.getElementById(adviceId).textContent = '本周减脂进度良好，继续保持当前碳水摄入量。';
+                } else if (actualLoss > 0) {
+                    document.getElementById(adviceId).textContent = `本周未达目标，建议将碳水降低 15-30g，蛋白质和脂肪保持不变。`;
+                } else {
+                    document.getElementById(adviceId).textContent = '本周体重上升，建议检查饮食记录准确性，并考虑将碳水降低 20-30g。';
+                }
+            }
+        }
+
+        function updateHeroStats() {
+            if (state.weights.length === 0) {
+                document.getElementById('hero-days').textContent = '0';
+                document.getElementById('hero-kg').textContent = '0';
+                document.getElementById('hero-goal').textContent = '0%';
+                return;
+            }
+
+            // 坚持天数：从第一条记录日期 → 今天
+            const firstRecordDate = new Date(state.weights[0].date);
+            const today = new Date();
+            const days = Math.max(0, Math.ceil((today - firstRecordDate) / (1000 * 60 * 60 * 24)));
+            document.getElementById('hero-days').textContent = days;
+
+            // 已减公斤：做计划时的体重 - 最新记录体重
+            const lastWeight = state.weights[state.weights.length - 1].weight;
+            const startWeight = state.planStartWeight || state.weights[0].weight;
+            const lost = startWeight - lastWeight;
+            document.getElementById('hero-kg').textContent = lost.toFixed(1);
+
+            // 目标完成百分比
+            const target = parseFloat(document.getElementById('target-weight').value) || 75;
+            const toLose = startWeight - target;
+            let progress = 0;
+            if (toLose > 0) {
+                progress = (lost / toLose) * 100;
+                progress = Math.max(0, Math.min(100, progress));
+            }
+            document.getElementById('hero-goal').textContent = Math.round(progress) + '%';
+        }
+
+        function showTooltip(evt, date, weight) {
+            const tooltip = document.createElement('div');
+            tooltip.id = 'chart-tooltip';
+            tooltip.className = 'fixed bg-apple-gray text-apple-text text-xs px-3 py-2 rounded-lg border border-apple-border z-50 pointer-events-none';
+            tooltip.innerHTML = `<div class="font-medium">${date}</div><div class="${currentMode === 'carb-drop' ? 'text-blue-400' : 'text-amber-400'}">${weight} kg</div>`;
+            tooltip.style.left = (evt.clientX + 10) + 'px';
+            tooltip.style.top = (evt.clientY - 40) + 'px';
+            document.body.appendChild(tooltip);
+        }
+
+        function hideTooltip() {
+            const t = document.getElementById('chart-tooltip');
+            if (t) t.remove();
+        }
+
+        const quotePools = {
+            default: [
+                { text: "总有人要赢的，为什么不能是我？", author: "— 科比·布莱恩特" },
+                { text: "我可以接受失败，但我不能接受放弃。", author: "— 迈克尔·乔丹" },
+                { text: "你的极限只是你给自己设定的。", author: "— 尤塞恩·博尔特" },
+                { text: "你必须非常努力，才能看起来毫不费力。", author: "— 科比·布莱恩特" },
+                { text: "我不相信极限，我只相信突破。", author: "— 勒布朗·詹姆斯" },
+                { text: "冠军不是天生的，而是被塑造出来的。", author: "— 穆罕默德·阿里" },
+                { text: "每天进步一点点，就是成功的秘诀。", author: "— 李宁" },
+                { text: "痛苦是暂时的，荣耀是永恒的。", author: "— 穆罕默德·阿里" },
+                { text: "强大的身体来自更强大的意志。", author: "— 阿诺德·施瓦辛格" },
+                { text: "不要停下来，直到你为自己感到骄傲。", author: "— 卡莉·克劳斯" }
+            ],
+            p20: [
+                { text: "千里之行，始于足下。你已经迈出了最难的第一步！", author: "— 老子" },
+                { text: "20%的进度，100%的决心。保持这个势头！", author: "— BodyLogic" },
+                { text: "伟大的事业从来不是一蹴而就，你已经走在正确的路上。", author: "— BodyLogic" },
+                { text: "每一克脂肪都是你对过去的告别，继续向前！", author: "— BodyLogic" },
+                { text: "开始很难，但坚持很酷。你已经证明了你可以。", author: "— BodyLogic" }
+            ],
+            p50: [
+                { text: "最黑暗的时刻往往就在黎明之前，你已经走了一半！", author: "— BodyLogic" },
+                { text: "50%不是终点，而是证明你可以做到的中点站。", author: "— BodyLogic" },
+                { text: "真正的较量现在才开始，别在半场放松！", author: "— BodyLogic" },
+                { text: "坚持到这里的你，已经比90%的人更强大。", author: "— BodyLogic" },
+                { text: "半山腰总是最挤的，你得去山顶看看。", author: "— 佚名" }
+            ],
+            p80: [
+                { text: "最后20%是最痛苦的，也是最值得的。冲过去！", author: "— BodyLogic" },
+                { text: "胜利在望，不要让之前的努力白费！", author: "— BodyLogic" },
+                { text: "80%了，你的身体正在发生质变，再坚持一下！", author: "— BodyLogic" },
+                { text: "冠军和亚军之间的差距，往往就在最后那一点坚持。", author: "— BodyLogic" },
+                { text: "别在终点线前减速，全力冲过它！", author: "— 尤塞恩·博尔特" }
+            ],
+            p100: [
+                { text: "你做到了！这不是终点，而是更强版本的你的起点。", author: "— BodyLogic" },
+                { text: "100%完成！你证明了意志力的力量远超脂肪。", author: "— BodyLogic" },
+                { text: "今天的你，感谢过去每一天没有放弃的自己。", author: "— BodyLogic" },
+                { text: "目标达成，但传奇继续。保持住，别反弹！", author: "— BodyLogic" },
+                { text: "现在，你不仅是减脂成功的人，你是能掌控自己的人。", author: "— BodyLogic" }
+            ]
+        };
+
+        function getPoolByProgress(progress) {
+            if (progress >= 100) return 'p100';
+            if (progress >= 80) return 'p80';
+            if (progress >= 50) return 'p50';
+            if (progress >= 20) return 'p20';
+            return 'default';
+        }
+
+        function updateHeroButton() {
+            const btn = document.getElementById('hero-btn');
+            const hasPlan = state.planStartWeight || state.bmr || state.cycleWeight;
+            if (hasPlan) {
+                btn.textContent = '开始记录';
+                btn.onclick = function() {
+                    const ids = stepMap[currentMode];
+                    const step3Id = ids[3]; // step-3-drop 或 step-3-cycle
+                    if (document.getElementById(step3Id)) {
+                        // 先清除所有 active
+                        document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+                        document.getElementById(step3Id).classList.add('active');
+                        currentStep = 3;
+                        if (currentMode === 'carb-drop') {
+                            updateDashboard();
+                        } else {
+                            updateCycleDashboard();
+                        }
+                    }
+                };
+            } else {
+                btn.textContent = '开始计算';
+                btn.onclick = function() { nextStep(); };
+            }
+        }
+
+        function resetPlan() {
+            if (!confirm('确定要重新开始记录吗？这将清除当前的所有计划和记录数据。')) return;
+
+            // 清除计划相关数据
+            state.planStartWeight = null;
+            state.planStartDate = null;
+            state.bmr = 0;
+            state.tdee = 0;
+            state.trainingBurn = 0;
+            state.carbTarget = 0;
+            state.proteinTarget = 0;
+            state.fatTarget = 0;
+            state.weights = [];
+            state.meals = [];
+            state.cycleMeals = [];
+
+            saveState();
+            updateHeroButton();
+
+            // 回到 Step 1
+            const ids = stepMap[currentMode];
+            const step1Id = ids[1];
+            document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+            if (document.getElementById(step1Id)) {
+                document.getElementById(step1Id).classList.add('active');
+                currentStep = 1;
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function refreshQuote(progress) {
+            const poolName = getPoolByProgress(progress);
+            const pool = quotePools[poolName];
+            const quote = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('quote-text').textContent = quote.text;
+            document.getElementById('quote-author').textContent = quote.author;
+        }
+
+        function saveState() {
+            localStorage.setItem('bodylogic-v3', JSON.stringify(state));
+        }
+
+        function loadState() {
+            // 先设置日期：使用本地时间，确保不受时区影响
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+            const recordDateEl = document.getElementById('record-date');
+            const cycleRecordDateEl = document.getElementById('cycle-record-date');
+            if (recordDateEl) recordDateEl.value = todayStr;
+            if (cycleRecordDateEl) cycleRecordDateEl.value = todayStr;
+
+            const saved = localStorage.getItem('bodylogic-v3');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    Object.assign(state, parsed);
+                    if (state.age) document.getElementById('age').value = state.age;
+                    if (state.height) document.getElementById('height').value = state.height;
+                    if (state.weight) document.getElementById('weight').value = state.weight;
+                    if (state.trainingTime) {
+                        document.getElementById('training-time').value = state.trainingTime;
+                        document.getElementById('training-time-display').textContent = state.trainingTime + ' 分钟';
+                    }
+                    if (state.trainingLevel) document.getElementById('training-level').value = state.trainingLevel;
+                    if (state.targetWeight) document.getElementById('target-weight').value = state.targetWeight;
+                    if (state.cycleWeight) document.getElementById('cycle-weight').value = state.cycleWeight;
+                    if (state.customLossRate) document.getElementById('custom-rate-input').value = state.customLossRate;
+                    if (state.proteinFactor) {
+                        document.getElementById('protein-factor').value = state.proteinFactor;
+                        document.getElementById('protein-factor-display').textContent = state.proteinFactor + ' g/kg';
+                    }
+                    setGender(state.gender);
+                    setRatio(state.ratio);
+                    setLossRate(state.lossRate);
+                    if (state.lossRate === 'custom' && state.customLossRate) {
+                        document.getElementById('custom-rate-input').value = state.customLossRate;
+                    }
+                    setBodyType(state.bodyType);
+                    if (state.bmr) {
+                        document.getElementById('bmr-result').textContent = state.bmr;
+                        document.getElementById('training-result').textContent = state.trainingBurn;
+                        document.getElementById('tdee-result').textContent = state.tdee;
+                        document.getElementById('carb-grams').textContent = state.carbTarget;
+                        document.getElementById('protein-grams').textContent = state.proteinTarget;
+                        document.getElementById('fat-grams').textContent = state.fatTarget;
+                        document.getElementById('carb-target-display').textContent = state.carbTarget;
+                        document.getElementById('protein-target-display').textContent = state.proteinTarget;
+                        document.getElementById('fat-target-display').textContent = state.fatTarget;
+                        document.getElementById('current-weight-goal').value = state.weight || 90;
+                        calculateGoal();
+                    }
+                    calculateCycle();
+                } catch (e) {
+                    console.error('loadState error:', e);
+                }
+            }
+            updateHeroButton();
+        }
+
+        loadState();
+        updateRecentWeights();
+        updateMealList();
+        updateCycleMealList();
+        if (!state.bmr && state.weights.length === 0) {
+        } else {
+            if (state.bmr) updateDashboard();
+            updateCycleDashboard();
+        }
+        const goalText = document.getElementById('hero-goal').textContent;
+        const progress = parseInt(goalText) || 0;
+        refreshQuote(progress);
+    </script>
+
+</body></html>
